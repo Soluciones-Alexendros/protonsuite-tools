@@ -17,9 +17,9 @@ jobs:
     name: readiness-audit
     permissions:
       contents: read
-    uses: Soluciones-Alexendros/machineroom/.github/workflows/reusable-readiness.yml@47a18a6acd5320f7d2f5684477c8b39c63492365 # plan/readiness-residual-unify; bump post-merge to main squash SHA
+    uses: Soluciones-Alexendros/machineroom/.github/workflows/reusable-readiness.yml@cc35c961e19c5b487a957b6eb967fce08dadd5af # plan/readiness-residual-unify; bump post-merge to main squash SHA
     with:
-      engine-ref: 47a18a6acd5320f7d2f5684477c8b39c63492365
+      engine-ref: cc35c961e19c5b487a957b6eb967fce08dadd5af
       repo-path: "."
       offline: true
       continue-on-error: true
