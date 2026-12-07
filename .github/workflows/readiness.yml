@@ -1,0 +1,27 @@
+name: readiness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: readiness-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: readiness-audit
+    permissions:
+      contents: read
+    uses: Soluciones-Alexendros/machineroom/.github/workflows/reusable-readiness.yml@cc35c961e19c5b487a957b6eb967fce08dadd5af # plan/readiness-residual-unify; bump post-merge to main squash SHA
+    with:
+      engine-ref: cc35c961e19c5b487a957b6eb967fce08dadd5af
+      repo-path: "."
+      offline: true
+      continue-on-error: true
+      fail-on-blocking: false
+      artifact-name: readiness-out
