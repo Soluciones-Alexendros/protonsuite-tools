@@ -13,23 +13,23 @@ import { describe, it, expect, vi } from "vitest";
 import { listContractTools, makeContractCfg } from "./helpers.js";
 
 vi.mock("../../src/imap.js", () => ({
-  ImapClient: vi.fn().mockImplementation(() => ({})),
+  ImapClient: vi.fn().mockImplementation(function () { return ({}); }),
 }));
 vi.mock("../../src/smtp.js", () => ({
-  SmtpClient: vi.fn().mockImplementation(() => ({})),
+  SmtpClient: vi.fn().mockImplementation(function () { return ({}); }),
   buildReplyOptions: vi.fn(),
   buildForwardOptions: vi.fn(),
 }));
 vi.mock("../../src/pass.js", () => ({
-  createPassClient: vi.fn().mockImplementation(() => ({
+  createPassClient: vi.fn().mockImplementation(function () { return ({
     getBackendBinary: () => "pass",
-  })),
+  }); }),
 }));
 vi.mock("../../src/drive.js", () => ({
-  DriveClient: vi.fn().mockImplementation(() => ({})),
+  DriveClient: vi.fn().mockImplementation(function () { return ({}); }),
 }));
 vi.mock("../../src/bridge/bridge-client.js", () => ({
-  BridgeClient: vi.fn().mockImplementation(() => ({})),
+  BridgeClient: vi.fn().mockImplementation(function () { return ({}); }),
 }));
 
 type Products = ReturnType<typeof makeContractCfg>["products"];

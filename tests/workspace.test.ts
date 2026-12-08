@@ -118,3 +118,11 @@ describe('isInside', () => {
     expect(policy.isInside('../fuera')).toBe(false)
   })
 })
+
+describe('raíz en el sistema de ficheros', () => {
+  it('sube hasta la raíz y acepta rutas aún inexistentes', () => {
+    const raiz = new WorkspacePolicy({ root: '/' })
+    const ruta = raiz.resolveInside('/ruta-que-no-existe-protonsuite/sub')
+    expect(ruta).toBe('/ruta-que-no-existe-protonsuite/sub')
+  })
+})

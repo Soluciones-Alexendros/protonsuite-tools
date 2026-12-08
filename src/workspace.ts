@@ -15,7 +15,7 @@
  *    rechaza, aunque su nombre parezca estar dentro.
  */
 import { existsSync, realpathSync } from 'node:fs';
-import { isAbsolute, join, normalize, resolve, sep } from 'node:path';
+import { basename, isAbsolute, join, normalize, resolve, sep } from 'node:path';
 
 export type WorkspaceViolationCode =
   | 'empty-root'
@@ -134,7 +134,7 @@ export class WorkspacePolicy {
     while (!existsSync(actual)) {
       const padre = resolve(actual, '..');
       if (padre === actual) break;
-      resto.unshift(actual.slice(padre.length + 1));
+      resto.unshift(basename(actual));
       actual = padre;
     }
     let real: string;

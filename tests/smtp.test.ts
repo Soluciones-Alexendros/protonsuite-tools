@@ -407,6 +407,21 @@ describe("buildReplyOptions", () => {
     expect(result!.html).toContain("<blockquote");
   });
 
+  it("omite text, html e inReplyTo cuando no hay cuerpo ni messageId", async () => {
+    const email: EmailFull = {
+      ...baseEmail,
+      messageId: undefined,
+    };
+    (mockImap as any).getEmail.mockResolvedValueOnce(email);
+    const result = await buildReplyOptions({
+      imap: mockImap as any, mailbox: "INBOX", uid: 1, body: {}, includeQuote: false, replyAll: false, ownAddress: "me@proton.me",
+    });
+    expect(result).not.toBeNull();
+    expect(result).not.toHaveProperty("text");
+    expect(result).not.toHaveProperty("html");
+    expect(result).not.toHaveProperty("inReplyTo");
+  });
+
   it("handles empty to when no replyTo and no from", async () => {
     const email: EmailFull = {
       ...baseEmail,
@@ -507,6 +522,19 @@ describe("buildForwardOptions", () => {
       mockImap as any, "INBOX", 1, ["bob@example.com"], { text: "Lost" }, true,
     );
     expect(result!.attachments).toBeUndefined();
+  });
+
+  it("omite text, html e inReplyTo cuando el cuerpo está vacío y no hay messageId", async () => {
+    const email: EmailFull = {
+      ...baseEmail,
+      messageId: undefined,
+    };
+    (mockImap as any).getEmail.mockResolvedValueOnce(email);
+    const result = await buildForwardOptions(
+      mockImap as any, "INBOX", 1, ["bob@example.com"], {}, false,
+    );
+    expect(result).not.toBeNull();
+    expect(result).not.toHaveProperty("inReplyTo");
   });
 
   it("includes html forward body when html provided", async () => {

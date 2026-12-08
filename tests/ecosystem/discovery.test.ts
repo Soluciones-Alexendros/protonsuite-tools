@@ -391,3 +391,46 @@ describe('discoverSubcommands', () => {
     expect(result.rawHelp).toBe('')
   })
 })
+
+// ===========================================================================
+// parseHelpOutput · segundo pase (bloque "Commands:" sin indentación)
+// ===========================================================================
+
+describe('discoverSubcommands · segundo pase de parseHelpOutput', () => {
+  function conHelp(help: string) {
+    hoisted.mockWhichSync.mockReturnValue('/usr/bin/pass')
+    hoisted.mockExecFileSync
+      .mockReturnValueOnce('pass 1.7.4\n')
+      .mockReturnValueOnce(help)
+    return discoverSubcommands(hoisted.gpgInfo)
+  }
+
+  it('extrae comandos del bloque Commands aunque no estén indentados', () => {
+    const result = conHelp([
+      'usage: pass [OPTIONS]',
+      '',
+      'Commands:',
+      'init   Initialize new password store',
+      'ls     List passwords',
+      'init   Repetido, se ignora',
+      'solo',
+      '',
+      'Otra sección sin comandos',
+    ].join('\n'))
+
+    expect(result.subcommands).toEqual([
+      { name: 'init', description: 'Initialize new password store' },
+      { name: 'ls', description: 'List passwords' },
+    ])
+  })
+
+  it('cierra el bloque Commands en la primera línea vacía', () => {
+    const result = conHelp([
+      'Commands:',
+      '',
+      'init   Initialize new password store',
+    ].join('\n'))
+
+    expect(result.subcommands).toEqual([])
+  })
+})

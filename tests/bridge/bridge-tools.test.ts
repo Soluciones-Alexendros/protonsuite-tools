@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 vi.mock('../../src/bridge/bridge-client.js', () => {
   return {
-    BridgeClient: vi.fn().mockImplementation(() => ({
+    BridgeClient: vi.fn().mockImplementation(function () { return ({
       health: vi.fn().mockResolvedValue({
         ok: true,
         processRunning: true,
@@ -29,7 +29,7 @@ vi.mock('../../src/bridge/bridge-client.js', () => {
       spawn: vi.fn(),
       shutdown: vi.fn(),
       isRunning: vi.fn().mockReturnValue(true),
-    })),
+    }); }),
   }
 })
 
@@ -454,5 +454,57 @@ describe('modo antiguo · comprobaciones defensivas', () => {
     expect(result.isError).toBe(true)
     expect(result.content[0].text).toContain('Faltan user o password')
     expect(login).not.toHaveBeenCalled()
+  })
+})
+
+// ===========================================================================
+// Ramas defensivas: campos ausentes y errores que no son Error
+// ===========================================================================
+
+const SECURE_DEPS = {
+  secretsFromModel: false,
+  bridgeUser: 'u@proton.me',
+  resolvePassword: async () => 'resolved-pass',
+} as const
+
+describe('proton_bridge_status · campos ausentes', () => {
+  it('rotula (none)/unknown cuando el estado no trae usuario ni versión', async () => {
+    const client = new BridgeClient('/bin/fake', silentLog)
+    vi.mocked(client.status).mockResolvedValue({
+      processRunning: true,
+      imapListening: true,
+      smtpListening: true,
+      authOk: false,
+    })
+    registerBridgeTools(mockRegister, client, silentLog, SECURE_DEPS)
+
+    const tool = capturedTools.get('proton_bridge_status')!
+    const result = (await tool.handler({ response_format: 'markdown' })) as {
+      content: { text: string }[]
+    }
+
+    expect(result.content[0]!.text).toContain('- User: (none)')
+    expect(result.content[0]!.text).toContain('- Version: unknown')
+  })
+})
+
+describe('proton_bridge_login · fallo de origen no-Error', () => {
+  it('serializa el motivo cuando resolvePassword lanza un valor textual', async () => {
+    const client = new BridgeClient('/bin/fake', silentLog)
+    registerBridgeTools(mockRegister, client, silentLog, {
+      ...SECURE_DEPS,
+      resolvePassword: async () => {
+        throw 'origen roto'
+      },
+    })
+
+    const tool = capturedTools.get('proton_bridge_login')!
+    const result = (await tool.handler({})) as {
+      isError?: boolean
+      content: { text: string }[]
+    }
+
+    expect(result.isError).toBe(true)
+    expect(result.content[0]!.text).toContain('origen roto')
   })
 })

@@ -17,10 +17,10 @@ const { passGet, bridgeLogin } = vi.hoisted(() => ({
 }))
 
 vi.mock('../../src/pass.js', () => ({
-  createPassClient: vi.fn().mockImplementation(() => ({ get: passGet })),
+  createPassClient: vi.fn().mockImplementation(function () { return ({ get: passGet }); }),
 }))
 vi.mock('../../src/bridge/bridge-client.js', () => ({
-  BridgeClient: vi.fn().mockImplementation(() => ({
+  BridgeClient: vi.fn().mockImplementation(function () { return ({
     health: vi.fn(),
     status: vi.fn(),
     info: vi.fn(),
@@ -30,13 +30,13 @@ vi.mock('../../src/bridge/bridge-client.js', () => ({
     spawn: vi.fn(),
     shutdown: vi.fn(),
     isRunning: vi.fn().mockReturnValue(true),
-  })),
+  }); }),
 }))
 vi.mock('../../src/imap.js', () => ({
-  ImapClient: vi.fn().mockImplementation(() => ({})),
+  ImapClient: vi.fn().mockImplementation(function () { return ({}); }),
 }))
 vi.mock('../../src/smtp.js', () => ({
-  SmtpClient: vi.fn().mockImplementation(() => ({})),
+  SmtpClient: vi.fn().mockImplementation(function () { return ({}); }),
   buildReplyOptions: vi.fn(),
   buildForwardOptions: vi.fn(),
 }))
