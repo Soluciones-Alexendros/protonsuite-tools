@@ -134,6 +134,7 @@ export class WorkspacePolicy {
     while (!existsSync(actual)) {
       const padre = resolve(actual, '..');
       if (padre === actual) break;
+      // basename (no slicing) conserva el tramo aunque la raíz sea `/`.
       resto.unshift(basename(actual));
       actual = padre;
     }

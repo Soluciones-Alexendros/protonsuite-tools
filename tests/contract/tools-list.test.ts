@@ -17,21 +17,21 @@ import { listContractTools, makeContractCfg, type ClientTool } from "./helpers.j
 // Mocks de adapters — vitest los hoistea al inicio del módulo (antes de los
 // imports superiores), por lo que buildContractServer siempre ve versiones mockeadas.
 vi.mock("../../src/imap.js", () => ({
-  ImapClient: vi.fn().mockImplementation(function () { return ({}); }),
+  ImapClient: vi.fn().mockImplementation(function () { return {}; }),
 }));
 vi.mock("../../src/smtp.js", () => ({
-  SmtpClient: vi.fn().mockImplementation(function () { return ({}); }),
+  SmtpClient: vi.fn().mockImplementation(function () { return {}; }),
   buildReplyOptions: vi.fn(),
   buildForwardOptions: vi.fn(),
 }));
 vi.mock("../../src/pass.js", () => ({
-  createPassClient: vi.fn().mockImplementation(function () { return ({}); }),
+  createPassClient: vi.fn().mockImplementation(function () { return {}; }),
 }));
 vi.mock("../../src/drive.js", () => ({
-  DriveClient: vi.fn().mockImplementation(function () { return ({}); }),
+  DriveClient: vi.fn().mockImplementation(function () { return {}; }),
 }));
 vi.mock("../../src/bridge/bridge-client.js", () => ({
-  BridgeClient: vi.fn().mockImplementation(function () { return ({}); }),
+  BridgeClient: vi.fn().mockImplementation(function () { return {}; }),
 }));
 
 // Golden set de los 47 tools por defecto (Calendar oculto detrás de

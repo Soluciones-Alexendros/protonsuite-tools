@@ -10,6 +10,8 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "html", "json-summary"],
       include: ["src/**/*.ts"],
+      // Los entrypoints (`src/index.ts`, `src/agent-cli.ts`) arrancan procesos y
+      // no se importan desde tests.
       exclude: ["src/index.ts", "src/agent-cli.ts", "src/**/*.d.ts"],
       // Gate global 95% — exit non-zero si lines|branches|statements < 95%.
       // Config es fuente de verdad; CLI flags (--coverage.thresholds.X=95) son overrides ad-hoc.

@@ -15,21 +15,21 @@ import { hintsFor, TOOL_EFFECTS } from '../../src/authz/index.js'
 import { listContractTools, makeContractCfg } from './helpers.js'
 
 vi.mock('../../src/imap.js', () => ({
-  ImapClient: vi.fn().mockImplementation(function () { return ({}); }),
+  ImapClient: vi.fn().mockImplementation(function () { return {} }),
 }))
 vi.mock('../../src/smtp.js', () => ({
-  SmtpClient: vi.fn().mockImplementation(function () { return ({}); }),
+  SmtpClient: vi.fn().mockImplementation(function () { return {} }),
   buildReplyOptions: vi.fn(),
   buildForwardOptions: vi.fn(),
 }))
 vi.mock('../../src/pass.js', () => ({
-  createPassClient: vi.fn().mockImplementation(function () { return ({ getBackendBinary: () => 'pass' }); }),
+  createPassClient: vi.fn().mockImplementation(function () { return { getBackendBinary: () => 'pass' } }),
 }))
 vi.mock('../../src/drive.js', () => ({
-  DriveClient: vi.fn().mockImplementation(function () { return ({}); }),
+  DriveClient: vi.fn().mockImplementation(function () { return {} }),
 }))
 vi.mock('../../src/bridge/bridge-client.js', () => ({
-  BridgeClient: vi.fn().mockImplementation(function () { return ({}); }),
+  BridgeClient: vi.fn().mockImplementation(function () { return {} }),
 }))
 
 describe('contrato · anotaciones frente al catálogo de efectos', () => {

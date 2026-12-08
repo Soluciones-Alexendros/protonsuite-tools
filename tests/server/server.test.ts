@@ -24,28 +24,34 @@ import { registerBridgeTools } from "../../src/server/bridge.js";
 // ---------------------------------------------------------------------------
 
 vi.mock("../../src/bridge/bridge-client.js", () => ({
-  BridgeClient: vi.fn().mockImplementation(function () { return ({
-    health: vi.fn(),
-    status: vi.fn(),
-    info: vi.fn(),
-    login: vi.fn(),
-    logout: vi.fn(),
-    listAccounts: vi.fn(),
-  }); }),
+  BridgeClient: vi.fn().mockImplementation(function () {
+    return {
+      health: vi.fn(),
+      status: vi.fn(),
+      info: vi.fn(),
+      login: vi.fn(),
+      logout: vi.fn(),
+      listAccounts: vi.fn(),
+    };
+  }),
 }));
 
 vi.mock("../../src/imap.js", () => ({
-  ImapClient: vi.fn().mockImplementation(function () { return ({
-    connect: vi.fn(),
-    close: vi.fn(),
-  }); }),
+  ImapClient: vi.fn().mockImplementation(function () {
+    return {
+      connect: vi.fn(),
+      close: vi.fn(),
+    };
+  }),
 }));
 
 vi.mock("../../src/smtp.js", () => ({
-  SmtpClient: vi.fn().mockImplementation(function () { return ({
-    send: vi.fn(),
-    close: vi.fn(),
-  }); }),
+  SmtpClient: vi.fn().mockImplementation(function () {
+    return {
+      send: vi.fn(),
+      close: vi.fn(),
+    };
+  }),
 }));
 
 const silentLog = {
