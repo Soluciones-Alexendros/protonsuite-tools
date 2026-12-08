@@ -39,7 +39,7 @@ vi.mock('../../src/config.js', async (importOriginal) => {
 })
 
 vi.mock('../../src/alerts/index.js', () => ({
-  AlertSystem: vi.fn().mockImplementation(() => ({
+  AlertSystem: vi.fn().mockImplementation(function () { return ({
     init: vi.fn().mockResolvedValue(undefined),
     audit: vi.fn().mockResolvedValue(true),
     info: vi.fn(),
@@ -47,7 +47,7 @@ vi.mock('../../src/alerts/index.js', () => ({
     alert: vi.fn(),
     critical: vi.fn(),
     emit: vi.fn(),
-  })),
+  }); }),
 }))
 
 const { runAgent } = await import('../../src/agent/executor.js')

@@ -202,3 +202,23 @@ describe('T-FS-01 · organización Drive sin sobrescritura', () => {
     })
   })
 })
+
+describe('applyOrganizePlan · motivo por defecto de un rechazo', () => {
+  it('rotula rejected cuando el plan no explica el bloqueo', () => {
+    const applied = applyOrganizePlan(
+      TMP,
+      {
+        strategy: 'reject',
+        suggestions: [
+          { action: 'reject', from: 'a.txt', to: 'docs/a.txt', reason: 'colisión' } as never,
+        ],
+        movable: 0,
+        blocked: 1,
+      },
+      silentLog,
+    )
+
+    expect(applied.results).toHaveLength(1)
+    expect(applied.results[0]).toMatchObject({ status: 'skipped', reason: 'rejected' })
+  })
+})

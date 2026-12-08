@@ -62,6 +62,10 @@ describe("withDrivePathLock", () => {
     await Promise.all([pa, pb]);
   });
 
+  it("normaliza la raíz remota vacía a '/'", async () => {
+    await expect(withDrivePathLock("/", async () => "root")).resolves.toBe("root");
+  });
+
   it("acquires multi-path locks without deadlock on same from/to", async () => {
     await expect(
       withDrivePathLocks(["/a/", "/a"], async () => "ok"),

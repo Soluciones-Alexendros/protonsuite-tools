@@ -510,3 +510,60 @@ describe('registerSuiteTool · proton_suite_status', () => {
     expect(result.content[0].text).toContain('\n') // multiline
   })
 })
+
+// ---------------------------------------------------------------------------
+// Fallbacks de error de diagnóstico (auth → handshake → tcp)
+// ---------------------------------------------------------------------------
+
+describe('proton_suite_status · fallback de error de diagnóstico', () => {
+  const mailCfg = makeConfig({
+    products: {
+      mail: { enabled: true, bridge: defaultBridgeCfg },
+      pass: { enabled: false, storeDir: '' },
+      calendar: { enabled: false },
+      drive: { enabled: false, cliBin: '', stagingDir: '', obsoleteExtensions: [] },
+    },
+  })
+
+  it('usa el error del handshake cuando auth no aporta motivo', async () => {
+    hoisted.mockDiagnoseMail.mockResolvedValue({
+      tcp: { reachable: true, latencyMs: 5, error: 'tcp down' },
+      imapHandshake: { ok: false, error: 'handshake failed' },
+      auth: { ok: false },
+    })
+    const { server, invoke } = captureHandler()
+    registerSuiteTool(server, {
+      passClient: undefined,
+      cfg: mailCfg,
+      log: silentLog,
+      imap: makeImap(),
+      driveClient: undefined,
+      passwordResolver,
+      bridgeCfg: defaultBridgeCfg,
+    })
+
+    const json = JSON.parse((await invoke()).content[0].text)
+    expect(json.mail.error).toBe('handshake failed')
+  })
+
+  it('cae al error TCP cuando no hay motivo de auth ni de handshake', async () => {
+    hoisted.mockDiagnoseMail.mockResolvedValue({
+      tcp: { reachable: false, latencyMs: 0, error: 'tcp down' },
+      imapHandshake: { ok: false },
+      auth: { ok: false },
+    })
+    const { server, invoke } = captureHandler()
+    registerSuiteTool(server, {
+      passClient: undefined,
+      cfg: mailCfg,
+      log: silentLog,
+      imap: makeImap(),
+      driveClient: undefined,
+      passwordResolver,
+      bridgeCfg: defaultBridgeCfg,
+    })
+
+    const json = JSON.parse((await invoke()).content[0].text)
+    expect(json.mail.error).toBe('tcp down')
+  })
+})

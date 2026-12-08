@@ -553,4 +553,23 @@ describe('applyOrganizationPlan — branch gap coverage', () => {
     expect(hoisted.mockListEmails).not.toHaveBeenCalled()
     expect(hoisted.mockCopyEmail).not.toHaveBeenCalled()
   })
+
+  it('no recrea etiquetas que ya son carpetas del plan', async () => {
+    const plan: OrganizationPlan = {
+      newFolders: [],
+      folderProposals: [
+        { path: 'Folders/Pagos', reason: 'facturas', emails: [1], suggestedLabels: ['folders/pagos'] },
+      ],
+      labelProposals: [
+        { name: 'FOLDERS/PAGOS', reason: 'duplicada', emails: [1] },
+      ],
+      alerts: [],
+    }
+
+    await applyOrganizationPlan(defaultCfg, plan, hoisted.silentLog)
+
+    expect(hoisted.mockCreateMailbox).not.toHaveBeenCalled()
+    expect(hoisted.mockCopyEmail).not.toHaveBeenCalled()
+    expect(hoisted.mockMoveEmail).toHaveBeenCalledWith('INBOX', 1, 'Folders/Pagos')
+  })
 })

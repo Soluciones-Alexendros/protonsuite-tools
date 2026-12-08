@@ -135,7 +135,7 @@ vi.mock('../src/config.js', () => ({
 }))
 
 vi.mock('../src/alerts/index.js', () => ({
-  AlertSystem: vi.fn().mockImplementation(() => mockAlertFns),
+  AlertSystem: vi.fn().mockImplementation(function () { return mockAlertFns; }),
 }))
 
 vi.mock('../src/agent/setup.js', () => ({
@@ -149,15 +149,15 @@ vi.mock('../src/agent/organizer.js', () => ({
 }))
 
 vi.mock('../src/pass.js', () => ({
-  createPassClient: vi.fn().mockImplementation(() => mockPassClientFns),
+  createPassClient: vi.fn().mockImplementation(function () { return mockPassClientFns; }),
 }))
 
 vi.mock('../src/drive.js', () => ({
-  DriveClient: vi.fn().mockImplementation(() => mockDriveClientFns),
+  DriveClient: vi.fn().mockImplementation(function () { return mockDriveClientFns; }),
 }))
 
 vi.mock('../src/drive-audit.js', () => ({
-  DriveAuditor: vi.fn().mockImplementation(() => mockDriveAuditorFns),
+  DriveAuditor: vi.fn().mockImplementation(function () { return mockDriveAuditorFns; }),
   applyOrganizePlan: (...args: unknown[]) => mockApplyOrganizePlan(...args),
 }))
 
@@ -468,9 +468,37 @@ describe('runAgent · suite-status', () => {
     }))
     /* eslint-enable @typescript-eslint/no-unsafe-assignment */
   })
+
+  it('marca pass y calendar como habilitados y el resto como deshabilitado', async () => {
+    vi.mocked(loadConfig).mockReturnValue({
+      ...withPassEnabled(),
+      products: {
+        ...withPassEnabled().products,
+        mail: { ...withPassEnabled().products.mail, enabled: false },
+        calendar: { enabled: true },
+      },
+    })
+    await runAgent('suite-status')
+    expect(mockLogFns.info).toHaveBeenCalledWith('suite status', {
+      mail: 'disabled',
+      pass: 'enabled',
+      calendar: 'enabled (stub)',
+      drive: 'disabled',
+    })
+  })
 })
 
 describe('runAgent · suite-manage', () => {
+  it('describe instalado sin versión ni estado de auth conocidos', async () => {
+    mockBinaries.push({ name: 'custom-cli', installed: true, authenticated: undefined })
+    try {
+      await runAgent('suite-manage')
+      expect(mockLogFns.info).toHaveBeenCalledWith('  custom-cli: installed (?)')
+    } finally {
+      mockBinaries.pop()
+    }
+  })
+
   it('descubre binarios y loguea estado', async () => {
     await runAgent('suite-manage')
     expect(mockLogFns.info).toHaveBeenCalledWith('suite-manage: discovering Proton ecosystem binaries')

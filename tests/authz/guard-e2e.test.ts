@@ -19,21 +19,21 @@ import type { Config } from '../../src/config.js'
 const { smtpSend } = vi.hoisted(() => ({ smtpSend: vi.fn() }))
 
 vi.mock('../../src/imap.js', () => ({
-  ImapClient: vi.fn().mockImplementation(() => ({})),
+  ImapClient: vi.fn().mockImplementation(function () { return ({}); }),
 }))
 vi.mock('../../src/smtp.js', () => ({
-  SmtpClient: vi.fn().mockImplementation(() => ({ send: smtpSend })),
+  SmtpClient: vi.fn().mockImplementation(function () { return ({ send: smtpSend }); }),
   buildReplyOptions: vi.fn(),
   buildForwardOptions: vi.fn(),
 }))
 vi.mock('../../src/pass.js', () => ({
-  createPassClient: vi.fn().mockImplementation(() => ({})),
+  createPassClient: vi.fn().mockImplementation(function () { return ({}); }),
 }))
 vi.mock('../../src/drive.js', () => ({
-  DriveClient: vi.fn().mockImplementation(() => ({})),
+  DriveClient: vi.fn().mockImplementation(function () { return ({}); }),
 }))
 vi.mock('../../src/bridge/bridge-client.js', () => ({
-  BridgeClient: vi.fn().mockImplementation(() => ({})),
+  BridgeClient: vi.fn().mockImplementation(function () { return ({}); }),
 }))
 
 let dir: string

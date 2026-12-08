@@ -25,7 +25,7 @@ const mockAuditor = {
 const mockApplyOrganizePlan = vi.fn();
 
 vi.mock("../../src/drive-audit.js", () => ({
-  DriveAuditor: vi.fn().mockImplementation(() => mockAuditor),
+  DriveAuditor: vi.fn().mockImplementation(function () { return mockAuditor; }),
   applyOrganizePlan: (...args: unknown[]) => mockApplyOrganizePlan(...args),
 }));
 
@@ -1162,5 +1162,107 @@ describe("proton_drive_auth_login", () => {
 
     expect((result as any).isError).toBe(true);
     expect((result as any).content[0].text).toContain("bridge not responding");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Ramas de error y staging inválido en handlers concretos
+// ---------------------------------------------------------------------------
+
+describe("proton_drive_drive · ramas de error", () => {
+  beforeEach(() => {
+    registerDriveTools({ registerTool: mockRegister } as never, {
+      cfg: makeCfg(true),
+      log: silentLog,
+      driveClient: mockDriveClient,
+    });
+  });
+
+  it("organize rechaza un staging_dir fuera del workspace", async () => {
+    const tool = capturedTools.get("proton_drive_organize")!;
+    const result = (await (tool.handler)({
+      staging_dir: "/etc",
+      dry_run: true,
+    } as never)) as { isError?: boolean; content: { text: string }[] };
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0]!.text).toContain("absolute-outside");
+    expect(mockAuditor.buildOrganizePlan).not.toHaveBeenCalled();
+  });
+
+  it("format_report rechaza un staging_dir fuera del workspace", async () => {
+    const tool = capturedTools.get("proton_drive_format_report")!;
+    const result = (await (tool.handler)({
+      staging_dir: "/etc",
+    } as never)) as { isError?: boolean; content: { text: string }[] };
+
+    expect(result.isError).toBe(true);
+    expect(mockAuditor.formatReport).not.toHaveBeenCalled();
+  });
+
+  it("format_report rotula la extensión vacía como (none)", async () => {
+    mockAuditor.formatReport.mockReturnValue({
+      totalExtensions: 1,
+      extensions: [""],
+      obsoleteExtensions: [],
+      obsoleteFiles: [],
+      noExtension: 2,
+    });
+
+    const tool = capturedTools.get("proton_drive_format_report")!;
+    const result = (await (tool.handler)({} as never)) as {
+      content: { text: string }[];
+    };
+
+    expect(result.content[0]!.text).toContain("- `(none)`");
+  });
+
+  it("los handlers de escritura toleran un error sin detalle", async () => {
+    mockDriveClient.moveFiles.mockResolvedValue({ ok: false });
+    mockDriveClient.copyFiles.mockResolvedValue({ ok: false });
+    mockDriveClient.mkdir.mockResolvedValue({ ok: false });
+    mockDriveClient.removeFiles.mockResolvedValue({ ok: false });
+
+    const move = (await (capturedTools.get("proton_drive_move")!.handler)({
+      from: "/a",
+      to: "/b",
+    } as never)) as { isError?: boolean; content: { text: string }[] };
+    const copy = (await (capturedTools.get("proton_drive_copy")!.handler)({
+      from: "/a",
+      to: "/b",
+    } as never)) as { isError?: boolean; content: { text: string }[] };
+    const mkdir = (await (capturedTools.get("proton_drive_create_folder")!.handler)({
+      remote_path: "/nueva",
+    } as never)) as { isError?: boolean; content: { text: string }[] };
+    const remove = (await (capturedTools.get("proton_drive_remove")!.handler)({
+      remote_path: "/vieja",
+    } as never)) as { isError?: boolean; content: { text: string }[] };
+
+    for (const result of [move, copy, mkdir, remove]) {
+      expect(result.isError).toBe(true);
+      expect(result.content[0]!.text).toBe("");
+    }
+  });
+
+  it("auth_status informa authenticated=false si el CLI no lo declara", async () => {
+    mockDriveClient.status.mockResolvedValue({
+      ok: true,
+      configured: true,
+      stagingExists: false,
+      stagingFiles: 0,
+      stagingBytes: 0,
+      cliPath: "/usr/bin/proton-drive",
+    });
+    mockDriveClient.checkDeps.mockReturnValue({ ok: true });
+
+    const tool = capturedTools.get("proton_drive_auth_status")!;
+    const result = (await (tool.handler)({
+      response_format: "json",
+    } as never)) as { content: { text: string }[] };
+
+    const parsed = JSON.parse(result.content[0]!.text);
+    expect(parsed.authenticated).toBe(false);
+    expect(parsed.cliVersion).toBeNull();
+    expect(parsed.cliError).toBeNull();
   });
 });

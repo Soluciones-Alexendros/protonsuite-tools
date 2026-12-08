@@ -204,6 +204,17 @@ describe('registerEcosystemTools', () => {
       expect(hoisted.mockCheckAllBinaries).toHaveBeenCalledTimes(1)
     })
 
+    it('marca Autenticado: no cuando el binario lo declara así', async () => {
+      hoisted.mockCheckAllBinaries.mockReturnValue([
+        { ...hoisted.bridgeVersion, authenticated: false },
+      ])
+      const { server, invoke } = captureHandler()
+      registerEcosystemTools(server, { log: silentLog })
+
+      const result = await invoke('proton_ecosystem_discover', {})
+      expect(result.content[0].text).toContain('Autenticado: no')
+    })
+
     it('devuelve JSON con response_format=json', async () => {
       hoisted.mockCheckAllBinaries.mockReturnValue([
         hoisted.bridgeVersion,

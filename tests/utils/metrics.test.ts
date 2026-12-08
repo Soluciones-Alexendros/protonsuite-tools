@@ -44,6 +44,12 @@ describe("Counter", () => {
     );
     expect(samples.length).toBe(2);
   });
+
+  it("usa cadena vacía cuando falta una etiqueta declarada", () => {
+    const c = new Counter("missing_label", "help", ["method"]);
+    c.inc({}, 1);
+    expect([...c.samples()]).toEqual([['{method=""}', 1]]);
+  });
 });
 
 describe("Gauge", () => {

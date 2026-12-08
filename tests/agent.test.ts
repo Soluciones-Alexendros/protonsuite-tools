@@ -22,7 +22,7 @@ const mockDriveClient = {
 }
 
 vi.mock('../src/drive.js', () => ({
-  DriveClient: vi.fn().mockImplementation(() => mockDriveClient),
+  DriveClient: vi.fn().mockImplementation(function () { return mockDriveClient; }),
 }))
 
 describe('agent goals', () => {

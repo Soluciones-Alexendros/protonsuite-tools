@@ -214,6 +214,16 @@ describe('runImapCheck', () => {
     expect(hoisted.mockImapClose).toHaveBeenCalledTimes(1)
   })
 
+  it('usa String(err) cuando el fallo no es un Error', async () => {
+    hoisted.mockImapListMailboxes.mockRejectedValue('fallo textual')
+
+    const report = await runImapCheck(defaultCfg, silentLog)
+
+    expect(report.imapOk).toBe(false)
+    expect(report.recommendations[0]).toContain('fallo textual')
+    expect(silentLog.error).toHaveBeenCalledWith('IMAP setup check failed', { error: 'fallo textual' })
+  })
+
   it('cierra IMAP incluso cuando close() lanza (catch silencioso)', async () => {
     hoisted.mockResolveBridgeConfig.mockResolvedValue({ host: '127.0.0.1', imapPort: 1143, user: 'test', passwordResolver: vi.fn(), tlsInsecure: true })
     hoisted.mockImapListMailboxes.mockResolvedValue([{ path: 'INBOX' }])
@@ -312,6 +322,17 @@ describe('runSetup', () => {
 
     // SMTP close llamado incluso tras error
     expect(hoisted.mockSmtpClose).toHaveBeenCalled()
+  })
+
+  it('usa String(err) cuando el fallo de SMTP no es un Error', async () => {
+    hoisted.mockImapListMailboxes.mockResolvedValue([{ path: 'INBOX' }])
+    hoisted.mockSmtpSend.mockRejectedValue('smtp textual')
+
+    const report = await runSetup(defaultCfg, silentLog)
+
+    expect(report.imapOk).toBe(true)
+    expect(report.smtpOk).toBe(false)
+    expect(report.recommendations.some((r) => r.includes('smtp textual'))).toBe(true)
   })
 
   it('envía correo de verificación con from como destinatario', async () => {
