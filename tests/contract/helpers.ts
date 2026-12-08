@@ -6,7 +6,9 @@
  * `buildServer` agente (todas las tools) y consulta `tools/list` a través del
  * transport HTTP — exactamente como lo haría un cliente MCP real. Los adapters
  * están mockeados (vi.mock, declarado en cada test file) para que el build no
- * abra conexiones a Bridge/GreenMail.
+ * abra conexiones a Bridge/GreenMail. La repetición de esas factories es
+ * deliberada: vi.mock se hoistea antes de los imports y no puede referenciar un
+ * helper importado.
  */
 import type { Express } from "express";
 import request from "supertest";

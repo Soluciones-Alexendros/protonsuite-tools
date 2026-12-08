@@ -2,34 +2,36 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 vi.mock('../../src/bridge/bridge-client.js', () => {
   return {
-    BridgeClient: vi.fn().mockImplementation(function () { return ({
-      health: vi.fn().mockResolvedValue({
-        ok: true,
-        processRunning: true,
-        imapListening: true,
-        smtpListening: true,
-        authOk: true,
-      }),
-      status: vi.fn().mockResolvedValue({
-        user: 'u@proton.me',
-        version: '3.15',
-        processRunning: true,
-        imapListening: true,
-        smtpListening: true,
-        authOk: true,
-      }),
-      info: vi.fn().mockResolvedValue({
-        user: 'u@proton.me',
-        version: '3.15',
-        bridgePassword: '***',
-      }),
-      login: vi.fn().mockResolvedValue({ ok: true, message: 'logged in' }),
-      logout: vi.fn().mockResolvedValue({ ok: true }),
-      listAccounts: vi.fn().mockResolvedValue([]),
-      spawn: vi.fn(),
-      shutdown: vi.fn(),
-      isRunning: vi.fn().mockReturnValue(true),
-    }); }),
+    BridgeClient: vi.fn().mockImplementation(function () {
+      return {
+        health: vi.fn().mockResolvedValue({
+          ok: true,
+          processRunning: true,
+          imapListening: true,
+          smtpListening: true,
+          authOk: true,
+        }),
+        status: vi.fn().mockResolvedValue({
+          user: 'u@proton.me',
+          version: '3.15',
+          processRunning: true,
+          imapListening: true,
+          smtpListening: true,
+          authOk: true,
+        }),
+        info: vi.fn().mockResolvedValue({
+          user: 'u@proton.me',
+          version: '3.15',
+          bridgePassword: '***',
+        }),
+        login: vi.fn().mockResolvedValue({ ok: true, message: 'logged in' }),
+        logout: vi.fn().mockResolvedValue({ ok: true }),
+        listAccounts: vi.fn().mockResolvedValue([]),
+        spawn: vi.fn(),
+        shutdown: vi.fn(),
+        isRunning: vi.fn().mockReturnValue(true),
+      }
+    }),
   }
 })
 

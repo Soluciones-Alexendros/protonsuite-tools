@@ -18,8 +18,7 @@ afterEach(() => {
 
 describe('approvalDirFromEnv', () => {
   it('usa el directorio por defecto cuando no hay variable ni entorno', () => {
-    vi.stubEnv('AUTHZ_APPROVAL_DIR', '')
-    delete process.env['AUTHZ_APPROVAL_DIR']
+    vi.stubEnv('AUTHZ_APPROVAL_DIR', undefined)
     expect(approvalDirFromEnv()).toBe(DEFAULT_APPROVAL_DIR)
     expect(approvalDirFromEnv({})).toBe(DEFAULT_APPROVAL_DIR)
   })
